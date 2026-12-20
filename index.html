@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyCircle — Exam Countdown, Syllabus Tracker &amp; Peer Study Planner</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">SC</div>
+        <div>
+          <h1>StudyCircle</h1>
+          <p class="tagline">Exam Countdown, Unit Syllabus Tracker &amp; Peer Study Planner</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="exportJsonBtn" class="btn btn-secondary" type="button">Backup JSON</button>
+        <button id="resetDemoBtn" class="btn btn-secondary" type="button">Reset Sample Semester</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="kpi-strip" aria-label="Semester overview">
+      <div class="kpi-card">
+        <div class="kpi-label">Next Exam</div>
+        <div id="kpiNextExam" class="kpi-val">—</div>
+        <div id="kpiNextSub" class="kpi-sub">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Syllabus Completed</div>
+        <div id="kpiSyllabusPct" class="kpi-val">0%</div>
+        <div id="kpiSyllabusSub" class="kpi-sub">0 of 0 units checked</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Needs Revision</div>
+        <div id="kpiNeedsRev" class="kpi-val">0</div>
+        <div class="kpi-sub">High-priority units flagged</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Focus Time Logged</div>
+        <div id="kpiFocusMins" class="kpi-val">0 min</div>
+        <div id="kpiFocusSub" class="kpi-sub">Across saved sessions</div>
+      </div>
+    </section>
+
+    <section class="grid-main">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Subjects &amp; Unit Syllabus Tracker</h2>
+            <p class="muted">Check off units and set your confidence level to drive your revision schedule</p>
+          </div>
+          <button id="toggleAddSubjectBtn" class="btn btn-primary" type="button">+ Add Subject</button>
+        </div>
+
+        <form id="addSubjectForm" class="inline-form hidden">
+          <div class="form-row">
+            <label>
+              Subject Name
+              <input id="newSubName" type="text" placeholder="e.g., Data Structures &amp; Algorithms" required />
+            </label>
+            <label>
+              Exam Date
+              <input id="newSubDate" type="date" required />
+            </label>
+          </div>
+          <label class="full-label">
+            Units (comma-separated)
+            <input id="newSubUnits" type="text" placeholder="Unit 1: Arrays, Unit 2: Trees, Unit 3: Graphs, Unit 4: DP" required />
+          </label>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Save Subject</button>
+            <button id="cancelAddSubjectBtn" type="button" class="btn btn-secondary">Cancel</button>
+          </div>
+        </form>
+
+        <div id="subjectsContainer" class="subjects-list"></div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Smart 5-Day Revision Plan</h2>
+              <p class="muted">Prioritized by exam proximity × low-confidence units</p>
+            </div>
+            <label class="hours-picker">
+              Daily hrs:
+              <select id="dailyHoursSelect" aria-label="Daily study hours">
+                <option value="2">2 hrs</option>
+                <option value="3" selected>3 hrs</option>
+                <option value="4">4 hrs</option>
+                <option value="6">6 hrs</option>
+              </select>
+            </label>
+          </div>
+          <div id="revisionPlanList" class="plan-list"></div>
+        </div>
+
+        <div class="card timer-card">
+          <div class="card-head">
+            <div>
+              <h2>Focused Study Timer</h2>
+              <p class="muted">Log real study blocks directly to your syllabus</p>
+            </div>
+            <div class="mode-pills">
+              <button class="pill-btn active" data-mins="25" type="button">25m Pomodoro</button>
+              <button class="pill-btn" data-mins="50" type="button">50m Deep Work</button>
+            </div>
+          </div>
+
+          <div class="timer-display" id="timerDisplay">25:00</div>
+          <div class="timer-target">
+            <label for="timerSubjectSelect">Studying:</label>
+            <select id="timerSubjectSelect" aria-label="Subject for timer"></select>
+          </div>
+          <div class="timer-controls">
+            <button id="timerStartBtn" class="btn btn-primary" type="button">Start Focus</button>
+            <button id="timerResetBtn" class="btn btn-secondary" type="button">Reset</button>
+            <button id="timerLogBtn" class="btn btn-secondary" type="button">Log +25m Now</button>
+          </div>
+          <p id="timerStatus" class="muted center-text">Ready when you are.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2>Peer Study-Session Coordinator</h2>
+          <p class="muted">Turn scattered WhatsApp group chats into a structured agenda + calendar (.ics) invite</p>
+        </div>
+      </div>
+
+      <div class="grid-peer">
+        <form id="sessionForm" class="peer-form">
+          <div class="form-row">
+            <label>
+              Session Title
+              <input id="sessTitle" type="text" placeholder="e.g., DBMS Normalization Past Papers" required />
+            </label>
+            <label>
+              Subject
+              <input id="sessSubject" type="text" placeholder="e.g., Database Systems" required />
+            </label>
+          </div>
+          <div class="form-row">
+            <label>
+              Date &amp; Start Time
+              <input id="sessDatetime" type="datetime-local" required />
+            </label>
+            <label>
+              Location / Meet Link
+              <input id="sessLink" type="text" placeholder="e.g., Library Room 2 or Google Meet link" required />
+            </label>
+          </div>
+          <label class="full-label">
+            Agenda Checklist (one item per line)
+            <textarea id="sessAgenda" rows="3" placeholder="1. Review 3NF vs BCNF examples&#10;2. Solve 2024 internal paper Q3-Q5&#10;3. Quick 10-min quiz"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Create Study Session</button>
+        </form>
+
+        <div id="sessionsList" class="sessions-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p><strong>StudyCircle</strong> — Built by Vijayavani K (College / University Division, B.Tech AI &amp; DS, Muthayammal Engineering College) for Cosmo Hacks 2026.</p>
+      <p class="muted">
+        All study progress, focus logs, and peer agendas are saved locally in your browser (localStorage) with zero account wall or tracking.
+        <em>AI Disclosure:</em> AI coding assistants helped draft HTML/CSS/JS boilerplate and refine UI styling; feature design, revision priority scoring, .ics export logic, and verification were done by the author.
+      </p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
